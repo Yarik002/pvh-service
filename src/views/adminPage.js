@@ -4,7 +4,8 @@
  * Разметка страницы администратора.
  *
  * Данные загружаются сценарием (public/js/admin.js) через API:
- *   GET /api/admin/overview — сводка по состоянию пункта выдачи;
+ *   GET /api/admin/overview — сводка по состоянию пункта выдачи
+ *                             и данные диаграмм (версия 1.1, public/js/charts.js);
  *   GET /api/admin/users    — список пользователей;
  *   GET /api/cells          — справочник ячеек хранения.
  *
@@ -51,30 +52,61 @@ function renderAdminContent() {
         </div>
       </div>
 
-      <div class="grid grid--2" style="margin-top: var(--space-5);">
-        <div class="card">
-          <h3 class="card__title">Учётные записи</h3>
-          <div id="users-summary" class="text-muted">
-            <p>Загрузка сведений…</p>
+      <div class="grid grid--3 charts" style="margin-top: var(--space-5);">
+        <div class="card chart">
+          <h3 class="card__title">Занятость склада</h3>
+          <p class="chart__hero"><span id="chart-occupancy">—</span> <small>ячеек занято</small></p>
+          <div class="meter" id="chart-meter" role="img" aria-label="Занятость склада">
+            <div class="meter__bar" id="chart-meter-bar" style="width: 0;"></div>
           </div>
-          <ul class="text-muted" style="margin: var(--space-3) 0 0; padding-left: 20px;">
-            <li>всего: <strong id="users-total">—</strong></li>
-            <li>подтверждено адресов: <strong id="users-confirmed">—</strong></li>
-            <li>ожидают подтверждения: <strong id="users-unconfirmed">—</strong></li>
-            <li>администраторов: <strong id="users-admins">—</strong></li>
-            <li>клиентов: <strong id="users-clients">—</strong></li>
-          </ul>
+          <p class="text-muted text-small" id="users-summary">Загрузка сведений…</p>
         </div>
 
-        <div class="card">
+        <div class="card chart">
           <h3 class="card__title">Заказы по статусам</h3>
-          <ul class="text-muted" style="margin: 0; padding-left: 20px;">
-            <li>в пути: <strong id="orders-transit">—</strong></li>
-            <li>готовы к выдаче: <strong id="orders-ready">—</strong></li>
-            <li>выдано: <strong id="orders-issued">—</strong></li>
-            <li>активных сессий: <strong id="sessions-active">—</strong></li>
+          <div class="segbar" id="chart-status" role="img" aria-label="Заказы по статусам"></div>
+          <ul class="chart-list">
+            <li><i class="swatch swatch--transit" aria-hidden="true"></i>в пути <strong id="orders-transit">—</strong></li>
+            <li><i class="swatch swatch--ready" aria-hidden="true"></i>готовы к выдаче <strong id="orders-ready">—</strong></li>
+            <li><i class="swatch swatch--issued" aria-hidden="true"></i>выдано <strong id="orders-issued">—</strong></li>
+          </ul>
+          <p class="text-muted text-small">Оформлено на витрине: <strong id="orders-shop">—</strong></p>
+        </div>
+
+        <div class="card chart">
+          <h3 class="card__title">Учётные записи</h3>
+          <ul class="chart-list">
+            <li>всего <strong id="users-total">—</strong></li>
+            <li>подтверждено адресов <strong id="users-confirmed">—</strong></li>
+            <li>ожидают подтверждения <strong id="users-unconfirmed">—</strong></li>
+            <li>администраторов <strong id="users-admins">—</strong></li>
+            <li>клиентов <strong id="users-clients">—</strong></li>
+            <li>активных сессий <strong id="sessions-active">—</strong></li>
           </ul>
         </div>
+      </div>
+
+      <div class="card chart" style="margin-top: var(--space-4);">
+        <div class="chart__head">
+          <div>
+            <h3 class="card__title">Приём и выдача за 7 дней</h3>
+            <p class="text-muted text-small" id="activity-summary">Загрузка сведений…</p>
+          </div>
+          <ul class="legend" aria-label="Обозначения">
+            <li><i class="swatch swatch--ready" aria-hidden="true"></i>принято</li>
+            <li><i class="swatch swatch--issued" aria-hidden="true"></i>выдано</li>
+          </ul>
+        </div>
+        <div class="columns" id="chart-activity" role="group" aria-label="Приём и выдача за 7 дней"></div>
+        <details class="chart__details">
+          <summary>Показать таблицей</summary>
+          <div class="table-wrap">
+            <table class="table" id="activity-table">
+              <thead><tr><th>День</th><th>Принято</th><th>Выдано</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
       </div>
 
       <h2 style="margin-top: var(--space-6);">Пользователи системы</h2>

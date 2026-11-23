@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Клавиатура">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="38" y="78" width="244" height="104" rx="16" fill="#ffffff"/>
+    <g fill="#1a1915" stroke="none">
+      <rect x="54" y="94" width="20" height="18" rx="5"/><rect x="80" y="94" width="20" height="18" rx="5"/>
+      <rect x="106" y="94" width="20" height="18" rx="5"/><rect x="132" y="94" width="20" height="18" rx="5"/>
+      <rect x="158" y="94" width="20" height="18" rx="5"/><rect x="184" y="94" width="20" height="18" rx="5"/>
+      <rect x="210" y="94" width="20" height="18" rx="5"/><rect x="236" y="94" width="30" height="18" rx="5"/>
+      <rect x="54" y="120" width="30" height="18" rx="5"/><rect x="90" y="120" width="20" height="18" rx="5"/>
+      <rect x="116" y="120" width="20" height="18" rx="5"/><rect x="142" y="120" width="20" height="18" rx="5"/>
+      <rect x="168" y="120" width="20" height="18" rx="5"/><rect x="194" y="120" width="20" height="18" rx="5"/>
+      <rect x="54" y="146" width="20" height="18" rx="5"/><rect x="220" y="146" width="20" height="18" rx="5"/>
+      <rect x="246" y="146" width="20" height="18" rx="5"/>
+    </g>
+    <rect x="220" y="120" width="46" height="18" rx="5" fill="#ffcd2e" stroke-width="4"/>
+    <rect x="80" y="146" width="134" height="18" rx="5" fill="#ffcd2e" stroke-width="4"/>
+  </g>
+</svg>

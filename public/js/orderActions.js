@@ -42,6 +42,18 @@
       td.appendChild(issue);
     }
 
+    // Заказ в пути (версия 1.1): переход к приёмке с подставленными
+    // трек-номером и получателем — вводить их заново не нужно
+    if (order.status === 'В пути') {
+      var receive = document.createElement('a');
+      receive.className = 'btn btn--accent btn--sm';
+      receive.textContent = 'Принять';
+      receive.href = '/receive?track=' + encodeURIComponent(order.trackNumber)
+        + '&client=' + encodeURIComponent(order.client.email);
+      receive.setAttribute('aria-label', 'Принять заказ ' + order.trackNumber + ' в пункт выдачи');
+      td.appendChild(receive);
+    }
+
     // Выданный заказ — история: изменить его нельзя, только удалить
     if (order.status !== 'Выдан') {
       td.appendChild(actionButton('edit', 'Изменить', 'Изменить заказ ' + order.trackNumber, 'btn--secondary'));

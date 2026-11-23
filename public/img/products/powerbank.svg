@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Внешний аккумулятор">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 46 V34 q0 -14 14 -14 h34"/>
+    <rect x="206" y="12" width="20" height="16" rx="4" fill="#1a1915"/>
+    <rect x="104" y="46" width="112" height="160" rx="22" fill="#ffffff"/>
+    <path d="M170 82 l-34 50 h24 l-10 40 l36 -54 h-24 z" fill="#ffcd2e" stroke-width="5"/>
+    <circle cx="136" cy="190" r="4" fill="#1a1915" stroke="none"/>
+    <circle cx="152" cy="190" r="4" fill="#1a1915" stroke="none"/>
+    <circle cx="168" cy="190" r="4" fill="#1a1915" stroke="none"/>
+    <circle cx="184" cy="190" r="4" fill="#cdc7b8" stroke="none"/>
+  </g>
+</svg>

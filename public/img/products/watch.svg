@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Умные часы">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="134" y="26" width="52" height="64" rx="10" fill="#1a1915"/>
+    <rect x="134" y="150" width="52" height="64" rx="10" fill="#1a1915"/>
+    <rect x="110" y="70" width="100" height="100" rx="28" fill="#ffffff"/>
+    <rect x="126" y="86" width="68" height="68" rx="16" fill="#1a1915"/>
+    <circle cx="160" cy="120" r="19" stroke="#ffcd2e" stroke-width="7" stroke-dasharray="84 120" transform="rotate(-90 160 120)"/>
+    <rect x="212" y="109" width="9" height="22" rx="4" fill="#1a1915"/>
+  </g>
+</svg>

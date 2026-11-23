@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Термокружка">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="144" y="34" width="32" height="20" rx="7" fill="#1a1915"/>
+    <path d="M110 76 H210 L199 198 Q198 208 188 208 H132 Q122 208 121 198 Z" fill="#ffffff"/>
+    <path d="M114 116 H206 L201 166 H119 Z" fill="#1a1915"/>
+    <path d="M134 141 h52" stroke="#ffcd2e"/>
+    <rect x="102" y="52" width="116" height="26" rx="11" fill="#1a1915"/>
+  </g>
+</svg>

@@ -110,6 +110,53 @@ document.addEventListener('DOMContentLoaded', function () {
     return element('span', 'badge badge--status ' + info.badge, status);
   }
 
+  /**
+   * Статус с полоской пути (версия 1.1): три отрезка — «В пути»,
+   * «Готов к выдаче», «Выдан». Закрашено столько, сколько шагов пройдено.
+   */
+  function statusCell(status) {
+    var box = element('span', 'status');
+    box.appendChild(statusBadge(status));
+
+    var steps = ['В пути', 'Готов к выдаче', 'Выдан'];
+    var done = steps.indexOf(status) + 1;
+    var bar = element('span', 'status__path');
+    bar.setAttribute('aria-hidden', 'true');
+    steps.forEach(function (name, index) {
+      bar.appendChild(element('i', index < done ? 'is-done' : ''));
+    });
+    box.appendChild(bar);
+    return box;
+  }
+
+  /** Трек-номер — кнопка: нажатие открывает карточку с путём заказа. */
+  function trackButton(order) {
+    var button = element('button', 'track track--link', order.trackNumber);
+    button.type = 'button';
+    button.setAttribute('data-open-order', String(order.id));
+    button.setAttribute('aria-label', 'Заказ ' + order.trackNumber + ': показать путь заказа');
+    return button;
+  }
+
+  /** Описание; у заказа с витрины перед ним — рисунок товара. */
+  function descriptionCell(order) {
+    var box = element('span', 'order-info');
+    if (order.product) {
+      var image = document.createElement('img');
+      image.className = 'order-info__image';
+      image.src = order.product.image;
+      image.alt = '';
+      image.width = 48;
+      image.height = 36;
+      image.loading = 'lazy';
+      box.appendChild(image);
+    }
+    var desc = element('span', 'order-desc', order.description || '—');
+    if (order.description) desc.title = order.description;
+    box.appendChild(desc);
+    return box;
+  }
+
   function cellChip(order) {
     if (!order.cell) return element('span', 'cell-chip cell-chip--empty', '—');
     var chip = element('span', 'cell-chip', '№ ' + order.cell.cellNumber);
@@ -128,11 +175,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var tr = document.createElement('tr');
     tr.setAttribute('data-order-id', String(order.id));
 
-    tr.appendChild(cell('Трек-номер', element('span', 'track', order.trackNumber)));
-
-    var desc = element('span', 'order-desc', order.description || '—');
-    if (order.description) desc.title = order.description;
-    tr.appendChild(cell('Описание', desc, 'table__wide'));
+    tr.appendChild(cell('Трек-номер', trackButton(order)));
+    tr.appendChild(cell('Описание', descriptionCell(order), 'table__wide'));
 
     if (isAdmin) {
       var client = element('span', 'order-client');
@@ -142,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     tr.appendChild(cell('Ячейка', cellChip(order)));
-    tr.appendChild(cell('Статус', statusBadge(order.status)));
+    tr.appendChild(cell('Статус', statusCell(order.status)));
     tr.appendChild(cell('Поступил', element('span', 'order-date', formatDate(order.receivedAt))));
     tr.appendChild(cell('Выдан', element('span', 'order-date', formatDate(order.issuedAt))));
 
@@ -166,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
       title.textContent = 'Заказов пока нет';
       text.textContent = isAdmin
         ? 'Примите первую посылку на странице «Приёмка товара».'
-        : 'Когда пункт выдачи примет посылку на ваше имя, она появится здесь.';
+        : 'Оформите товар на витрине — заказ сразу появится здесь со статусом «В пути».';
     }
     empty.hidden = false;
   }

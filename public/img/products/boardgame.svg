@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Настольная игра">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-10 112 142)">
+      <rect x="68" y="98" width="88" height="88" rx="18" fill="#ffffff"/>
+      <g fill="#1a1915" stroke="none"><circle cx="92" cy="122" r="7"/><circle cx="132" cy="122" r="7"/><circle cx="112" cy="142" r="7"/><circle cx="92" cy="162" r="7"/><circle cx="132" cy="162" r="7"/></g>
+    </g>
+    <g transform="rotate(12 208 150)">
+      <rect x="170" y="112" width="76" height="76" rx="16" fill="#1a1915"/>
+      <g fill="#ffcd2e" stroke="none"><circle cx="192" cy="134" r="7"/><circle cx="224" cy="166" r="7"/><circle cx="208" cy="150" r="7"/></g>
+    </g>
+    <path d="M196 96 q18 -44 36 0 z" fill="#1a1915"/>
+    <circle cx="214" cy="50" r="15" fill="#1a1915"/>
+  </g>
+</svg>

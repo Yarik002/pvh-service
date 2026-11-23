@@ -322,9 +322,36 @@
       return request('POST', '/orders', { body: payload });
     },
 
-    /** Сводка по состоянию ПВЗ (только администратор). */
+    /**
+     * Сводка по состоянию ПВЗ (только администратор).
+     * Передаётся смещение часового пояса: по нему сервер раскладывает
+     * принятые и выданные посылки по местным дням (версия 1.1).
+     */
     adminOverview: function () {
-      return request('GET', '/admin/overview');
+      return request('GET', '/admin/overview?tzOffset=' + (-new Date().getTimezoneOffset()));
+    },
+
+    /**
+     * Товары витрины (версия 1.1).
+     * @param {string} [query] строка параметров: category, search, sort
+     */
+    shopProducts: function (query, options) {
+      return request('GET', '/shop/products' + (query ? '?' + query : ''), options);
+    },
+
+    /** Оформление товара в пункт выдачи (только клиент). */
+    placeShopOrder: function (productId) {
+      return request('POST', '/shop/orders', { body: { productId: productId } });
+    },
+
+    /** Отмена своего заказа с витрины, пока он в пути. */
+    cancelShopOrder: function (id) {
+      return request('DELETE', '/shop/orders/' + encodeURIComponent(id));
+    },
+
+    /** Сведения об одном заказе (администратор — любой, клиент — свой). */
+    order: function (id, options) {
+      return request('GET', '/orders/' + encodeURIComponent(id), options);
     },
 
     /** Список пользователей (только администратор). */

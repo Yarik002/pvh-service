@@ -11,14 +11,20 @@
 const { getDb } = require('../db/connection');
 const { toIso } = require('../utils/datetime');
 
-/** Запрос заказа вместе с получателем и ячейкой. */
+/**
+ * Запрос заказа вместе с получателем, ячейкой и товаром витрины
+ * (товар есть только у заказов, оформленных на витрине, версия 1.1).
+ */
 const SELECT_ORDER = `
   SELECT o.id, o.track_number, o.description, o.status, o.received_at, o.issued_at,
+         o.ordered_at,
          o.user_id, u.name AS user_name, u.email AS user_email,
-         o.cell_id, c.cell_number
+         o.cell_id, c.cell_number,
+         o.product_id, p.title AS product_title, p.image AS product_image, p.price AS product_price
     FROM Orders o
     JOIN Users u ON u.id = o.user_id
-    LEFT JOIN Storage_Cells c ON c.id = o.cell_id`;
+    LEFT JOIN Storage_Cells c ON c.id = o.cell_id
+    LEFT JOIN Products p ON p.id = o.product_id`;
 
 /** Приводит строку базы данных к удобному для клиента виду. */
 function mapRow(row) {
@@ -28,10 +34,19 @@ function mapRow(row) {
     trackNumber: row.track_number,
     description: row.description,
     status: row.status,
+    orderedAt: toIso(row.ordered_at),
     receivedAt: toIso(row.received_at),
     issuedAt: toIso(row.issued_at),
     client: { id: row.user_id, name: row.user_name, email: row.user_email },
     cell: row.cell_id ? { id: row.cell_id, cellNumber: row.cell_number } : null,
+    product: row.product_id
+      ? {
+        id: row.product_id,
+        title: row.product_title,
+        image: `/img/products/${row.product_image}.svg`,
+        price: row.product_price,
+      }
+      : null,
   };
 }
 
@@ -116,11 +131,12 @@ function markIssued(id) {
  * Создаёт ожидаемый заказ со статусом «В пути» (20-й день): посылка
  * зарегистрирована, но ещё не поступила — ячейки и даты поступления нет.
  */
-function createInTransit({ trackNumber, description = null, userId }) {
+function createInTransit({ trackNumber, description = null, userId, productId = null }) {
+  // Заказ с витрины (версия 1.1) запоминает товар и дату оформления
   const info = getDb()
-    .prepare(`INSERT INTO Orders (track_number, description, user_id, status)
-              VALUES (?, ?, ?, 'В пути')`)
-    .run(trackNumber, description, userId);
+    .prepare(`INSERT INTO Orders (track_number, description, user_id, status, product_id, ordered_at)
+              VALUES (?, ?, ?, 'В пути', ?, CASE WHEN ? IS NULL THEN NULL ELSE datetime('now') END)`)
+    .run(trackNumber, description, userId, productId, productId);
   return findById(info.lastInsertRowid);
 }
 
@@ -159,6 +175,63 @@ function countReadyByUser(userId) {
 /** Общее количество заказов (используется в проверках). */
 function count() {
   return getDb().prepare('SELECT COUNT(*) AS n FROM Orders').get().n;
+}
+
+/**
+ * Сколько заказов с витрины у клиента сейчас в пути (версия 1.1).
+ * По этому числу ограничивается количество одновременных заказов.
+ */
+function countShopInTransitByUser(userId) {
+  return getDb()
+    .prepare(`SELECT COUNT(*) AS n FROM Orders
+               WHERE user_id = ? AND status = 'В пути' AND product_id IS NOT NULL`)
+    .get(userId).n;
+}
+
+/** Сколько всего заказов оформлено на витрине. */
+function countFromShop() {
+  return getDb().prepare('SELECT COUNT(*) AS n FROM Orders WHERE product_id IS NOT NULL').get().n;
+}
+
+/**
+ * Работа пункта выдачи по дням: сколько посылок принято и сколько выдано
+ * (версия 1.1, диаграмма на странице администратора).
+ *
+ * Даты в базе хранятся в UTC. Чтобы посылка, принятая в 01:00 по местному
+ * времени, не попала во вчерашний день, к дате прибавляется смещение
+ * часового пояса в минутах.
+ *
+ * @param {{days?: number, offsetMinutes?: number}} [options]
+ * @returns {{date: string, received: number, issued: number}[]} дни по порядку,
+ *          последний — сегодня; дни без посылок присутствуют с нулями
+ */
+function activityByDay({ days = 7, offsetMinutes = 0 } = {}) {
+  // Смещение — целое число из проверенного диапазона, строка собирается
+  // из него, а не из текста запроса
+  const offset = Math.max(-840, Math.min(840, Math.trunc(Number(offsetMinutes)) || 0));
+  const shift = `${offset >= 0 ? '+' : '-'}${Math.abs(offset)} minutes`;
+  const db = getDb();
+
+  const countBy = (column) => Object.fromEntries(
+    db.prepare(
+      `SELECT date(${column}, @shift) AS day, COUNT(*) AS n
+         FROM Orders
+        WHERE ${column} IS NOT NULL
+          AND date(${column}, @shift) > date('now', @shift, @from)
+        GROUP BY day`,
+    ).all({ shift, from: `-${days} days` }).map((row) => [row.day, row.n]),
+  );
+
+  const received = countBy('received_at');
+  const issued = countBy('issued_at');
+
+  const result = [];
+  for (let back = days - 1; back >= 0; back -= 1) {
+    const date = db.prepare("SELECT date('now', @shift, @back) AS day")
+      .get({ shift, back: `-${back} days` }).day;
+    result.push({ date, received: received[date] || 0, issued: issued[date] || 0 });
+  }
+  return result;
 }
 
 /**
@@ -253,6 +326,9 @@ module.exports = {
   remove,
   countReadyByUser,
   count,
+  countShopInTransitByUser,
+  countFromShop,
+  activityByDay,
   findMany,
   countByStatus,
   SORT_COLUMNS,

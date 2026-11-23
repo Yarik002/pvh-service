@@ -86,6 +86,16 @@ document.addEventListener('DOMContentLoaded', function () {
             ? 'Занято ячеек: ' + cells.busy + ' из ' + cells.total + '.'
             : 'Все ячейки свободны.';
         }
+
+        // Диаграммы (версия 1.1): занятость склада, заказы по статусам,
+        // приём и выдача за неделю
+        setText('orders-shop', orders.fromShop);
+        var charts = window.PVH_CHARTS;
+        if (charts) {
+          charts.renderOccupancy(cells);
+          charts.renderStatus(orders);
+          charts.renderActivity(o.activity || []);
+        }
       });
   }
 

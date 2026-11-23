@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Книга">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffffff"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="106" y="58" width="126" height="154" rx="8" fill="#ffffff"/>
+    <path d="M118 198 H222 M118 186 H222" stroke-width="3" stroke="#cdc7b8"/>
+    <rect x="94" y="44" width="126" height="154" rx="8" fill="#ffcd2e"/>
+    <path d="M94 52 a8 8 0 0 1 8 -8 h14 v154 h-14 a8 8 0 0 1 -8 -8 Z" fill="#1a1915"/>
+    <rect x="136" y="78" width="64" height="12" rx="6" fill="#1a1915" stroke="none"/>
+    <rect x="136" y="100" width="40" height="12" rx="6" fill="#1a1915" stroke="none"/>
+    <path d="M186 44 v44 l10 -10 l10 10 v-44" fill="#ffffff" stroke-width="5"/>
+  </g>
+</svg>

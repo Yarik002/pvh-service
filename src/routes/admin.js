@@ -18,6 +18,7 @@ const logger = require('../utils/logger');
 const userRepository = require('../repositories/userRepository');
 const cellRepository = require('../repositories/cellRepository');
 const sessionRepository = require('../repositories/sessionRepository');
+const orderRepository = require('../repositories/orderRepository');
 const { getDb } = require('../db/connection');
 const { requireAuth, requireRole } = require('../middleware/authenticate');
 const profileService = require('../services/profileService');
@@ -55,7 +56,18 @@ router.get('/overview', (req, res, next) => {
       inTransit: db.prepare("SELECT COUNT(*) AS n FROM Orders WHERE status = 'В пути'").get().n,
       readyForPickup: db.prepare("SELECT COUNT(*) AS n FROM Orders WHERE status = 'Готов к выдаче'").get().n,
       issued: db.prepare("SELECT COUNT(*) AS n FROM Orders WHERE status = 'Выдан'").get().n,
+      // Версия 1.1: сколько заказов клиенты оформили сами на витрине
+      fromShop: orderRepository.countFromShop(),
     };
+
+    // Версия 1.1: приём и выдача по дням за неделю (диаграмма на странице).
+    // Браузер передаёт смещение своего часового пояса, чтобы дни совпадали
+    // с местным временем администратора
+    const rawOffset = Number.parseInt(req.query.tzOffset, 10);
+    const activity = orderRepository.activityByDay({
+      days: 7,
+      offsetMinutes: Number.isFinite(rawOffset) ? rawOffset : 0,
+    });
 
     res.status(200).json({
       success: true,
@@ -64,6 +76,7 @@ router.get('/overview', (req, res, next) => {
         cells,
         orders,
         sessions: { active: sessionRepository.count() },
+        activity,
       },
       generatedAt: new Date().toISOString(),
     });

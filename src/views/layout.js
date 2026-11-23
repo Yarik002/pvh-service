@@ -32,12 +32,15 @@ function escapeHtml(value) {
  *   'public'   — доступен всем;
  *   'user'     — авторизованным пользователям;
  *   'admin'    — только администратору;
- *   'guest'    — только тем, кто не вошёл.
+ *   'guest'    — только тем, кто не вошёл;
+ *   'shopper'  — гостю и клиенту (версия 1.1): витрина нужна тем, кто
+ *                заказывает; у администратора в меню и так пять разделов.
  * adminTitle — название раздела для администратора, если отличается;
  * mobileOnly — пункт нужен только в меню на телефоне.
  */
 const NAVIGATION = [
   { path: '/', title: 'Главная', roles: 'public' },
+  { path: '/shop', title: 'Витрина', roles: 'shopper' },
   { path: '/orders', title: 'Мои заказы', adminTitle: 'Все заказы', roles: 'user' },
   { path: '/cells', title: 'Ячейки', roles: 'user' },
   { path: '/receive', title: 'Приёмка товара', roles: 'admin' },
@@ -74,6 +77,7 @@ function renderNavigation({ path = '/', role = 'guest', isAuthenticated = false 
     if (item.roles === 'user') return isAuthenticated;
     if (item.roles === 'admin') return role === 'admin';
     if (item.roles === 'guest') return !isAuthenticated;
+    if (item.roles === 'shopper') return role !== 'admin';
     return false;
   });
 
@@ -245,6 +249,7 @@ ${content}
           <p class="footer__title">Разделы</p>
           <ul class="footer__list">
             <li><a href="/">Главная</a></li>
+            <li><a href="/shop">Витрина</a></li>
             ${footerLinks}
           </ul>
         </div>
@@ -267,173 +272,10 @@ ${content}
 </html>`;
 }
 
-/**
- * Схема стеллажа на главной странице: реальная занятость ячеек.
- * Номера заказов и получатели не показываются — только состояние ячеек.
- *
- * @param {{cellNumber: number, status: string}[]} cells
- * @returns {string}
- */
-function renderLocker(cells = []) {
-  const busy = cells.filter((cell) => cell.status === 'Занята').length;
-  const free = cells.length - busy;
-  const percent = cells.length ? Math.round((busy / cells.length) * 100) : 0;
-
-  const items = cells.map((cell) => {
-    const isBusy = cell.status === 'Занята';
-    return `            <li class="locker__cell${isBusy ? ' locker__cell--busy' : ''}"
-                title="Ячейка ${cell.cellNumber}: ${escapeHtml(String(cell.status).toLowerCase())}">${cell.cellNumber}</li>`;
-  }).join('\n');
-
-  return `        <figure class="locker" aria-label="Состояние склада: занято ${busy} из ${cells.length} ячеек">
-          <div class="locker__head">
-            <p class="locker__title">Склад сейчас</p>
-            <span class="badge badge--success badge--status badge--live">данные из базы</span>
-          </div>
-          <ul class="locker__grid">
-${items || '            <li class="text-muted">Ячейки не заведены</li>'}
-          </ul>
-          <div class="locker__legend">
-            <span><i class="legend-dot" aria-hidden="true"></i>свободно — ${free}</span>
-            <span><i class="legend-dot legend-dot--busy" aria-hidden="true"></i>занято — ${busy}</span>
-            <span>заполненность — ${percent}%</span>
-          </div>
-        </figure>`;
-}
-
-/**
- * Формирует содержимое главной страницы.
- *
- * @param {{isAuthenticated?: boolean, user?: object|null, cells?: object[]}} context
- * @returns {string}
- */
-function renderHomeContent({ isAuthenticated = false, user = null, cells = [] } = {}) {
-  const isAdmin = user?.role === 'admin';
-
-  let actions;
-  if (!isAuthenticated || !user) {
-    actions = `<a class="btn btn--lg btn--inline" href="/register.html">Создать учётную запись</a>
-            <a class="btn btn--secondary btn--lg btn--inline" href="/login.html">Войти</a>`;
-  } else if (isAdmin) {
-    actions = `<a class="btn btn--accent btn--lg btn--inline" href="/receive">Принять посылку</a>
-            <a class="btn btn--lg btn--inline" href="/orders">Все заказы</a>`;
-  } else {
-    actions = `<a class="btn btn--lg btn--inline" href="/orders">Мои заказы</a>
-            <a class="btn btn--secondary btn--lg btn--inline" href="/cells">Ячейки склада</a>`;
-  }
-
-  const greeting = isAuthenticated && user
-    ? `<div class="alert alert--info" role="status">
-         <span class="alert__icon" aria-hidden="true">i</span>
-         <div class="alert__body">
-           <strong class="alert__title">Вы вошли в систему</strong>
-           ${escapeHtml(user.name)}, роль: ${isAdmin ? 'администратор' : 'клиент'}.
-         </div>
-       </div>`
-    : `<div class="alert alert--info" role="status">
-         <span class="alert__icon" aria-hidden="true">i</span>
-         <div class="alert__body">
-           <strong class="alert__title">Требуется вход в систему</strong>
-           Чтобы отслеживать заказы и оформлять приёмку посылок,
-           <a href="/login.html">войдите</a> или
-           <a href="/register.html">зарегистрируйтесь</a>.
-         </div>
-       </div>`;
-
-  const quickLinks = [
-    {
-      href: '/orders',
-      title: isAdmin ? 'Все заказы' : 'Мои заказы',
-      text: 'Статусы посылок, фильтр по состоянию, поиск и сортировка по датам.',
-    },
-    {
-      href: '/cells',
-      title: 'Ячейки хранения',
-      text: 'Занятость каждой ячейки стеллажа и сводка по складу.',
-    },
-    isAdmin
-      ? { href: '/receive', title: 'Приёмка товара', text: 'Оформление посылки и назначение ячейки за пару секунд.' }
-      : { href: '/profile', title: 'Профиль', text: 'Имя, смена пароля и удаление учётной записи.' },
-    isAdmin
-      ? { href: '/admin', title: 'Администрирование', text: 'Пользователи, сводка по заказам и справочник ячеек.' }
-      : { href: '/register.html', title: 'Регистрация', text: 'Учётная запись с подтверждением адреса почты.' },
-  ].map((item) => `        <a class="card card--link" href="${escapeHtml(item.href)}">
-          <h3 class="card__title">${escapeHtml(item.title)}</h3>
-          <p class="text-muted" style="margin: 0;">${escapeHtml(item.text)}</p>
-        </a>`).join('\n');
-
-  return `      <section class="hero">
-        <div>
-          <p class="eyebrow">Пункт выдачи заказов</p>
-          <h1 class="hero__title">Каждая посылка&nbsp;— <mark>в&nbsp;своей ячейке</mark></h1>
-          <p class="hero__lead">
-            Приёмка посылок с автоматическим выбором ячейки, письмо клиенту
-            о поступлении и выдача в одно нажатие. Клиент видит статус заказа
-            и номер ячейки в своём кабинете.
-          </p>
-          <div class="hero__actions">
-            ${actions}
-          </div>
-          <p class="hero__note">Статусы заказа: «В пути» → «Готов к выдаче» → «Выдан».</p>
-        </div>
-${renderLocker(cells)}
-      </section>
-
-      ${greeting}
-
-      <div class="section-title"><h2>Как работает пункт выдачи</h2></div>
-      <ol class="steps">
-        <li class="step">
-          <h3>Приёмка</h3>
-          <p>Администратор вводит трек-номер и получателя. Система сама находит
-             первую свободную ячейку — или ту, что выбрана вручную.</p>
-        </li>
-        <li class="step">
-          <h3>Хранение</h3>
-          <p>Заказ получает статус «Готов к выдаче», ячейка — «Занята».
-             Клиенту уходит письмо с номером ячейки.</p>
-        </li>
-        <li class="step">
-          <h3>Выдача</h3>
-          <p>После подтверждения заказ становится «Выдан», а ячейка
-             освобождается — всё в одной транзакции.</p>
-        </li>
-      </ol>
-
-      <div class="section-title"><h2>Основные разделы</h2></div>
-      <div class="grid grid--4">
-${quickLinks}
-      </div>
-
-      <div class="section-title"><h2>Возможности сервиса</h2></div>
-      <div class="grid grid--2">
-        <div class="card role-card">
-          <div class="role-card__head"><h3>Для клиента</h3><span class="badge badge--muted">client</span></div>
-          <ul class="ticks">
-            <li>статусы посылок обновляются на экране без перезагрузки страницы;</li>
-            <li>фильтр по статусу, поиск по трек-номеру и сортировка;</li>
-            <li>письмо на почту, когда заказ поступил в пункт выдачи;</li>
-            <li>светлая и тёмная тема, удобная работа с телефона.</li>
-          </ul>
-        </div>
-        <div class="card role-card">
-          <div class="role-card__head"><h3>Для администратора</h3><span class="badge badge--info">admin</span></div>
-          <ul class="ticks">
-            <li>приёмка посылок с назначением ячейки хранения;</li>
-            <li>выдача заказа с окном подтверждения и освобождением ячейки;</li>
-            <li>редактирование и удаление заказов, ожидаемые поступления;</li>
-            <li>контроль занятости склада и учётных записей.</li>
-          </ul>
-        </div>
-      </div>`;
-}
-
 module.exports = {
   renderPage,
-  renderLocker,
   renderNavigation,
   renderUserArea,
-  renderHomeContent,
   escapeHtml,
   isActive,
   NAVIGATION,

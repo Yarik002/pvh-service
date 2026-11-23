@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Беспроводные наушники">
+  <rect width="320" height="240" fill="#f3f1eb"/>
+  <g fill="#d9d4c7">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="24" cy="72" r="2"/>
+    <circle cx="296" cy="216" r="2"/><circle cx="272" cy="216" r="2"/><circle cx="248" cy="216" r="2"/>
+    <circle cx="296" cy="192" r="2"/><circle cx="272" cy="192" r="2"/><circle cx="296" cy="168" r="2"/>
+  </g>
+  <circle cx="160" cy="118" r="90" fill="#ffcd2e"/>
+  <ellipse cx="160" cy="214" rx="78" ry="7" fill="#1a1915" opacity=".14"/>
+  <g fill="none" stroke="#1a1915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M94 138 V118 a66 66 0 0 1 132 0 V138" stroke-width="9"/>
+    <rect x="74" y="126" width="38" height="68" rx="15" fill="#1a1915"/>
+    <rect x="208" y="126" width="38" height="68" rx="15" fill="#1a1915"/>
+    <rect x="108" y="134" width="16" height="52" rx="8" fill="#ffffff"/>
+    <rect x="196" y="134" width="16" height="52" rx="8" fill="#ffffff"/>
+  </g>
+</svg>

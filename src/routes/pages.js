@@ -15,7 +15,9 @@
 const express = require('express');
 
 const logger = require('../utils/logger');
-const { renderPage, renderHomeContent } = require('../views/layout');
+const { renderPage } = require('../views/layout');
+const { renderHomeContent } = require('../views/homePage');
+const { renderShopContent } = require('../views/shopPage');
 const {
   renderLoginContent,
   renderRegisterContent,
@@ -29,8 +31,43 @@ const { renderOrdersContent } = require('../views/ordersPage');
 const { renderProfileContent } = require('../views/profilePage');
 const { optionalAuth, requireAuth, requireRole } = require('../middleware/authenticate');
 const cellRepository = require('../repositories/cellRepository');
+const orderRepository = require('../repositories/orderRepository');
+const productRepository = require('../repositories/productRepository');
+const userRepository = require('../repositories/userRepository');
 
 const router = express.Router();
+
+/** Сколько товаров показывается в блоке «Витрина» на главной странице. */
+const HOME_PRODUCTS = 4;
+
+/**
+ * Сводка для главной страницы (версия 1.1).
+ *
+ * Клиенту — его заказы по статусам и номера ячеек, где лежат посылки.
+ * Администратору — заказы всего пункта выдачи, свободные ячейки и число
+ * клиентов. Гостю сводка не нужна.
+ *
+ * @param {{id: number, role: string}|null} user
+ * @returns {object}
+ */
+function homeStats(user) {
+  if (!user) return {};
+
+  if (user.role === 'admin') {
+    return {
+      orders: orderRepository.countByStatus(),
+      freeCells: cellRepository.countByStatus('Свободна'),
+      clients: userRepository.count() - userRepository.countAdmins(),
+    };
+  }
+
+  return {
+    orders: orderRepository.countByStatus({ userId: user.id }),
+    readyCells: orderRepository
+      .findMany({ userId: user.id, status: 'Готов к выдаче', sort: 'cell', order: 'asc' })
+      .map((order) => order.cell.cellNumber),
+  };
+}
 
 /** Приводит данные пользователя к виду, нужному шаблону. */
 function toViewUser(user) {
@@ -72,10 +109,43 @@ router.get('/', optionalAuth(), (req, res, next) => {
       path: '/',
       description: 'Сервис трекинга заказов и инвентаря для пункта выдачи заказов: '
         + 'учёт посылок, адресное хранение и выдача заказов.',
-      // Схема стеллажа строится по реальному состоянию ячеек
-      content: renderHomeContent({ isAuthenticated, user, cells: cellRepository.findAll() }),
+      // Схема стеллажа, сводка и блок «Витрина» строятся по данным из базы
+      content: renderHomeContent({
+        isAuthenticated,
+        user,
+        cells: cellRepository.findAll(),
+        stats: homeStats(user),
+        products: productRepository.findMany().slice(0, HOME_PRODUCTS),
+      }),
       isAuthenticated,
       user,
+    });
+
+    res.status(200).type('html').send(html);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /shop
+ * Витрина (версия 1.1): товары с доставкой в пункт выдачи.
+ * Страница открыта всем; оформить заказ может только вошедший клиент.
+ */
+router.get('/shop', optionalAuth(), (req, res, next) => {
+  try {
+    const user = toViewUser(req.user);
+    const isAuthenticated = Boolean(user);
+
+    const html = renderPage({
+      title: 'Витрина',
+      path: '/shop',
+      description: 'Товары с доставкой в пункт выдачи: заказ появляется в личном кабинете '
+        + 'и проходит путь «В пути» → «Готов к выдаче» → «Выдан».',
+      content: renderShopContent({ isAuthenticated, user }),
+      isAuthenticated,
+      user,
+      scripts: ['/js/api.js', '/js/shop.js'],
     });
 
     res.status(200).type('html').send(html);
@@ -336,7 +406,7 @@ router.get(
         content: renderAdminContent(),
         isAuthenticated: true,
         user,
-        scripts: ['/js/api.js', '/js/admin.js'],
+        scripts: ['/js/api.js', '/js/charts.js', '/js/admin.js'],
       });
 
       res.status(200).type('html').send(html);
@@ -365,8 +435,8 @@ router.get('/orders', requireAuth(), (req, res, next) => {
       // до сценария списка: он вызывает их при построении строк таблицы
       // ordersLive.js — автообновление списка (21-й день)
       scripts: isAdmin
-        ? ['/js/api.js', '/js/form.js', '/js/orderActions.js', '/js/orders.js', '/js/ordersLive.js']
-        : ['/js/api.js', '/js/orders.js', '/js/ordersLive.js'],
+        ? ['/js/api.js', '/js/form.js', '/js/orderActions.js', '/js/orders.js', '/js/ordersLive.js', '/js/orderCard.js']
+        : ['/js/api.js', '/js/orders.js', '/js/ordersLive.js', '/js/orderCard.js'],
     });
 
     res.status(200).type('html').send(html);
@@ -463,6 +533,7 @@ const EXTENSION_REDIRECTS = {
   '/cells.html': '/cells',
   '/receive.html': '/receive',
   '/profile.html': '/profile',
+  '/shop.html': '/shop',
 };
 
 Object.entries(EXTENSION_REDIRECTS).forEach(([from, to]) => {

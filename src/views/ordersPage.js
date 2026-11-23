@@ -109,6 +109,44 @@ function renderOrderFormDialog() {
 }
 
 /**
+ * Карточка заказа (версия 1.1): путь заказа по шагам.
+ *
+ * Открывается нажатием на трек-номер в таблице. Показывает, где заказ
+ * сейчас: «В пути» → «Готов к выдаче» → «Выдан», с датами и номером ячейки.
+ * Клиент может отменить заказ с витрины, пока он в пути; администратор
+ * из карточки переходит к приёмке посылки.
+ */
+function renderOrderCardDialog({ isAdmin = false } = {}) {
+  const action = isAdmin
+    ? '<a class="btn btn--accent btn--inline" id="order-card-receive" href="/receive" hidden>Принять посылку</a>'
+    : '<button class="btn btn--danger btn--inline" type="button" id="order-card-cancel" hidden>Отменить заказ</button>';
+
+  return `      <dialog class="modal modal--wide" id="order-card" aria-labelledby="order-card-title">
+        <div class="modal__tape" aria-hidden="true"></div>
+        <div class="modal__body">
+          <div class="order-card">
+            <img class="order-card__image" id="order-card-image" src="" alt="" width="320" height="240" hidden>
+            <div class="order-card__text">
+              <p class="eyebrow" id="order-card-source">Посылка</p>
+              <h2 class="modal__title track" id="order-card-title">—</h2>
+              <p class="order-card__desc" id="order-card-description">—</p>
+              <p class="order-card__meta" id="order-card-meta"></p>
+            </div>
+            <div class="issue-card__cell" id="order-card-cell" hidden>
+              <span class="issue-card__cell-label">ячейка</span>
+              <span class="issue-card__cell-number" id="order-card-cell-number">—</span>
+            </div>
+          </div>
+          <ol class="timeline" id="order-card-timeline" aria-label="Путь заказа"></ol>
+        </div>
+        <div class="modal__footer">
+          ${action}
+          <button class="btn btn--secondary btn--inline" type="button" id="order-card-close" autofocus>Закрыть</button>
+        </div>
+      </dialog>`;
+}
+
+/**
  * Содержимое страницы заказов.
  * @param {{isAdmin?: boolean}} [options]
  * @returns {string}
@@ -119,14 +157,17 @@ function renderOrdersContent({ isAdmin = false } = {}) {
     ? 'Заказы всех клиентов пункта выдачи: поиск по трек-номеру, клиенту и описанию, '
       + 'фильтр по статусу и сортировка по любому столбцу.'
     : 'Ваши посылки в пункте выдачи. Когда заказ поступит, здесь появится номер ячейки, '
-      + 'а статус обновится сам — перезагружать страницу не нужно.';
+      + 'а статус обновится сам — перезагружать страницу не нужно. '
+      + 'Нажмите на трек-номер, чтобы увидеть путь заказа.';
 
   const actions = isAdmin
     ? `<div class="page-header__actions">
           <button class="btn btn--secondary btn--inline" type="button" id="order-create">Ожидаемый заказ</button>
           <a class="btn btn--accent btn--inline" href="/receive">Принять посылку</a>
         </div>`
-    : '';
+    : `<div class="page-header__actions">
+          <a class="btn btn--accent btn--inline" href="/shop">Открыть витрину</a>
+        </div>`;
 
   // Столбцы таблицы: у администратора дополнительно «Клиент» и «Действия»
   const headers = [
@@ -211,11 +252,12 @@ ${headers}
           <p class="empty__title" id="orders-empty-title">Заказов пока нет</p>
           <p id="orders-empty-text">${isAdmin
     ? 'Примите первую посылку на странице «Приёмка товара».'
-    : 'Когда пункт выдачи примет посылку на ваше имя, она появится здесь.'}</p>
+    : 'Оформите товар на витрине — заказ сразу появится здесь со статусом «В пути».'}</p>
         </div>
       </div>
 
       <p class="text-muted text-small" id="orders-summary" aria-live="polite"></p>
+${renderOrderCardDialog({ isAdmin })}
 ${isAdmin ? `${renderIssueDialog()}
 ${renderOrderFormDialog()}` : ''}`;
 }

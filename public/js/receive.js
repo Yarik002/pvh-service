@@ -234,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
         FORM.setBusy(submitButton, false);
         showResult(data);
         resetForm();
+        loadExpected();
         return refreshCells();
       })
       .catch(function (error) {
@@ -256,7 +257,100 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   });
 
+  // --- Ожидаемые посылки (версия 1.1) ---------------------------------------
+
+  /** Подставляет в форму трек-номер, получателя и описание. */
+  function fillForm(values) {
+    FORM.clearErrors(form);
+    trackInput.value = values.trackNumber || '';
+    clientInput.value = values.clientEmail || '';
+    descriptionInput.value = values.description || '';
+    setText('description-counter', descriptionInput.value.length + ' из 500 символов');
+    trackInput.focus();
+  }
+
+  /**
+   * Загружает заказы «В пути» — те, что оформлены клиентами на витрине
+   * или зарегистрированы администратором заранее. Нажатие на заказ
+   * подставляет его данные в форму приёмки.
+   */
+  function loadExpected() {
+    var list = document.getElementById('expected-list');
+    if (!list) return Promise.resolve();
+
+    return API.allOrders('status=transit&sort=trackNumber&order=asc', { silent: true })
+      .then(function (data) {
+        var orders = data.orders || [];
+        setText('expected-count', String(orders.length));
+        list.textContent = '';
+
+        if (orders.length === 0) {
+          var none = document.createElement('li');
+          none.className = 'text-muted';
+          none.textContent = 'Заказов в пути нет.';
+          list.appendChild(none);
+          return;
+        }
+
+        orders.forEach(function (order) {
+          var item = document.createElement('li');
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'expected__item';
+          button.setAttribute('aria-label', 'Подставить в форму заказ ' + order.trackNumber);
+
+          var track = document.createElement('span');
+          track.className = 'track';
+          track.textContent = order.trackNumber;
+          button.appendChild(track);
+
+          var info = document.createElement('span');
+          info.className = 'expected__info';
+          info.textContent = order.client.name + (order.description ? ' · ' + order.description : '');
+          button.appendChild(info);
+
+          if (order.product) {
+            var mark = document.createElement('span');
+            mark.className = 'badge badge--muted';
+            mark.textContent = 'витрина';
+            button.appendChild(mark);
+          }
+
+          button.addEventListener('click', function () {
+            fillForm({
+              trackNumber: order.trackNumber,
+              clientEmail: order.client.email,
+              description: order.description,
+            });
+          });
+
+          item.appendChild(button);
+          list.appendChild(item);
+        });
+      })
+      .catch(function () {
+        list.textContent = '';
+        var failed = document.createElement('li');
+        failed.className = 'text-muted';
+        failed.textContent = 'Не удалось загрузить список.';
+        list.appendChild(failed);
+      });
+  }
+
+  /**
+   * Переход со страницы «Все заказы» по кнопке «Принять»: трек-номер
+   * и получатель переданы в адресе (?track=…&client=…).
+   */
+  function prefillFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var track = (params.get('track') || '').trim().slice(0, 40);
+    var client = (params.get('client') || '').trim().slice(0, 254);
+    if (track || client) fillForm({ trackNumber: track.toUpperCase(), clientEmail: client });
+  }
+
   // --- Загрузка страницы ----------------------------------------------------
   loadClients();
   refreshCells();
+  loadExpected();
+  prefillFromUrl();
 });

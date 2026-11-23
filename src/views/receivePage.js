@@ -112,6 +112,17 @@ ${renderField({
             </button>
           </div>
 
+          <div class="card" id="expected-card">
+            <h2 class="card__title">Ожидаются в пункте выдачи
+              <span class="segmented__count" id="expected-count">0</span></h2>
+            <p class="text-muted text-small" id="expected-hint">Заказы со статусом «В пути»: оформлены
+              клиентами на витрине или зарегистрированы заранее. Нажмите на заказ —
+              трек-номер и получатель подставятся в форму.</p>
+            <ul class="expected" id="expected-list">
+              <li class="text-muted">Загрузка сведений…</li>
+            </ul>
+          </div>
+
           <div class="card">
             <h2 class="card__title">Склад</h2>
             <p class="text-muted" id="receive-stock">Загрузка сведений…</p>

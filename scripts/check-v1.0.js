@@ -71,7 +71,8 @@ async function main() {
 
   getDb();
   runMigrations();
-  check('Версия релиза 1.0.0', config.version === '1.0.0', config.version);
+  // Проверка написана для релиза 1.0 и остаётся верной для следующих версий 1.x
+  check('Версия не ниже релиза 1.0.0', /^1\.\d+\.\d+$/.test(config.version), config.version);
 
   // Администратор, как после npm run seed: логин admin, пароль admin
   userRepository.create({

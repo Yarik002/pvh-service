@@ -25,6 +25,7 @@ const passwordRouter = require('./routes/password');
 const cellsRouter = require('./routes/cells');
 const adminRouter = require('./routes/admin');
 const ordersRouter = require('./routes/orders');
+const shopRouter = require('./routes/shop');
 const pagesRouter = require('./routes/pages');
 
 /**
@@ -85,6 +86,8 @@ function createApp() {
   app.use('/api/admin', adminRouter);
   // Заказы: приёмка (администратор) и просмотр заказа
   app.use('/api/orders', ordersRouter);
+  // Витрина (версия 1.1): товары видны всем, оформление заказа — клиенту
+  app.use('/api/shop', shopRouter);
 
   // Корневой маршрут: краткая справка о сервисе и перечень разделов API.
   // Отдаётся в формате JSON по адресу /api; главная страница приложения —
@@ -126,11 +129,16 @@ function createApp() {
         updateProfile: 'PATCH /api/auth/me — изменение имени',
         deleteProfile: 'DELETE /api/auth/me — удаление своей учётной записи',
         deleteUser: 'DELETE /api/admin/users/:id — удаление учётной записи (администратор)',
+        shopProducts: 'GET /api/shop/products?category=&search=&sort= — товары витрины',
+        shopProduct: 'GET /api/shop/products/:id — сведения о товаре',
+        shopOrder: 'POST /api/shop/orders — оформить товар в пункт выдачи (клиент)',
+        shopCancel: 'DELETE /api/shop/orders/:id — отменить свой заказ, пока он в пути (клиент)',
       },
       pages: {
         home: 'GET / — главная страница приложения',
         templateDemo: 'GET /template-demo — страница проверки шаблона',
         orders: 'GET /orders — «Мои заказы» / «Все заказы»',
+        shop: 'GET /shop — витрина товаров с доставкой в пункт выдачи',
         profile: 'GET /profile — профиль пользователя',
       },
       planned: [],
