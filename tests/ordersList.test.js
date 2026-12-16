@@ -308,3 +308,33 @@ test('адрес /api/orders/my не перехватывается маршру
 });
 
 test.after(() => closeDb());
+
+test('Период включает обе границы суток Минска и сохраняет права клиента', async () => {
+  const { ivanov } = await prepare();
+  const update = getDb().prepare('UPDATE Orders SET received_at = ? WHERE track_number = ?');
+  update.run('2026-10-01 21:00:00', 'PVZ000000001');
+  update.run('2026-10-02 20:59:59', 'PVZ000000002');
+  const range = { from: '2026-10-02', to: '2026-10-02', status: 'ready' };
+  assert.equal(orderService.listAllOrders(range).orders.length, 3);
+  assert.equal(orderService.listMyOrders(range, ivanov).orders.length, 2);
+  update.run('2026-10-02 21:00:00', 'PVZ000000002');
+  assert.equal(orderService.listMyOrders(range, ivanov).orders.length, 1);
+});
+
+test('Выдача и поступление фильтруются независимо', async () => {
+  await prepare();
+  const range = { dateField: 'issuedAt', from: '2026-09-21' };
+  assert.equal(orderService.listAllOrders(range).orders.length, 1);
+  assert.equal(orderService.listAllOrders({ ...range, search: 'Куртка' }).orders.length, 1);
+  assert.equal(orderService.listAllOrders({ to: '2026-09-20', dateField: 'issuedAt' }).orders.length, 0);
+  assert.equal(orderService.listAllOrders({ to: '2026-09-20' }).orders.length, 1);
+});
+
+test('API отклоняет неверные даты, обратный интервал и неизвестное поле', async () => {
+  await withServer(async ({ login, get }) => {
+    const token = await login('ivanov@mail.ru');
+    for (const query of ['from=2026-02-29', 'to=abc', 'from=2026-10-03&to=2026-10-02', 'dateField=client']) {
+      assert.equal((await get('/api/orders/my?' + query, token)).status, 400);
+    }
+  });
+});

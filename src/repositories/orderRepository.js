@@ -262,7 +262,7 @@ const SORT_COLUMNS = {
  * }} [filters]
  * @returns {object[]}
  */
-function findMany({ userId, status, search, sort = 'receivedAt', order = 'desc' } = {}) {
+function findMany({ userId, status, search, dateField, from, to, sort = 'receivedAt', order = 'desc' } = {}) {
   const conditions = [];
   const params = {};
 
@@ -273,6 +273,16 @@ function findMany({ userId, status, search, sort = 'receivedAt', order = 'desc' 
   if (status) {
     conditions.push('o.status = @status');
     params.status = status;
+  }
+  // В SQLite хранится UTC. Границы дня совпадают с календарём ПВЗ в Минске.
+  const dateColumn = dateField === 'issuedAt' ? 'o.issued_at' : 'o.received_at';
+  if (from) {
+    conditions.push(dateColumn + " >= datetime(@from, '-3 hours')");
+    params.from = from;
+  }
+  if (to) {
+    conditions.push(dateColumn + " < datetime(@to, '+21 hours')");
+    params.to = to;
   }
   if (search) {
     // Регистр не учитывается и для кириллицы (функция lower_ru, см. connection.js);

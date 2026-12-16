@@ -474,7 +474,7 @@ function badFilter(field, message) {
  * @param {object} query req.query
  * @param {{allowClientSort?: boolean}} [options] сортировка по клиенту есть
  *        только в списке «Все заказы»
- * @returns {{status: string|null, search: string, sort: string, order: string}}
+ * @returns {{status: string|null, search: string, sort: string, order: string, dateField?: string, from?: string, to?: string}}
  * @throws {AppError} 400 BAD_FILTER — недопустимое значение параметра
  */
 function parseListQuery(query = {}, { allowClientSort = false } = {}) {
@@ -508,7 +508,25 @@ function parseListQuery(query = {}, { allowClientSort = false } = {}) {
     throw badFilter('order', 'Направление сортировки: asc (по возрастанию) или desc (по убыванию)');
   }
 
-  return { status, search, sort, order };
+  const filters = { status, search, sort, order };
+  const dateField = query.dateField ?? 'receivedAt';
+  if (!['receivedAt', 'issuedAt'].includes(dateField)) {
+    throw badFilter('dateField', 'Выберите дату поступления или выдачи');
+  }
+  for (const key of ['from', 'to']) {
+    const day = query[key];
+    if (day === undefined || day === '') continue;
+    if (typeof day !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(day)
+        || !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) {
+      throw badFilter(key, 'Укажите существующую дату в формате ГГГГ-ММ-ДД');
+    }
+    filters[key] = day;
+    filters.dateField = dateField;
+  }
+  if (filters.from && filters.to && filters.from > filters.to) {
+    throw badFilter('to', 'Дата окончания раньше даты начала');
+  }
+  return filters;
 }
 
 /**

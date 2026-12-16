@@ -234,6 +234,18 @@ ${sortOptions}
         <span class="live" id="orders-live" aria-live="polite"><span class="live__dot" aria-hidden="true"></span><span id="orders-updated">Загрузка…</span></span>
       </div>
 
+      <div class="toolbar orders-period" role="group" aria-label="Период по времени Минска">
+        <label class="field">Дата (Минск)
+          <select class="field__select" id="orders-dateField">
+            <option value="receivedAt">Поступление</option>
+            <option value="issuedAt">Выдача</option>
+          </select>
+        </label>
+        <label class="field">С<input class="field__input" type="date" id="orders-from"></label>
+        <label class="field">По включительно<input class="field__input" type="date" id="orders-to"></label>
+        <button type="button" class="btn btn--secondary" id="orders-clear-period">Сбросить период</button>
+      </div>
+
       <div class="table-wrap">
         <table class="table table--cards" id="orders-table" data-admin="${isAdmin}">
           <caption class="visually-hidden">${title}</caption>

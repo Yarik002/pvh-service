@@ -2101,6 +2101,9 @@ button.cell-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow);
 .toolbar__search { flex: 1 1 260px; max-width: 380px; }
 .toolbar__search .field__input { min-height: 42px; }
 .toolbar__spacer { flex: 1 1 auto; }
+.orders-period { align-items: flex-end; }
+.orders-period .field { flex: 1 1 165px; min-width: 0; margin: 0; }
+.orders-period input { min-width: 0; width: 100%; }
 
 .live {
   display: inline-flex;

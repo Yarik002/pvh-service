@@ -16,7 +16,9 @@ const ROOT_DIR = path.resolve(__dirname, '..', '..');
 
 // Загружаем .env до чтения переменных окружения.
 // quiet: true — библиотека dotenv не выводит служебное сообщение о загрузке файла.
-require('dotenv').config({ path: path.join(ROOT_DIR, '.env'), quiet: true });
+if (process.env.NODE_ENV !== 'test') {
+  require('dotenv').config({ path: path.join(ROOT_DIR, '.env'), quiet: true });
+}
 
 /** Читает целое число из переменной окружения с проверкой. */
 function readInt(name, fallback) {

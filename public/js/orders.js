@@ -5,7 +5,7 @@
  *
  * Сценарий загружает список заказов через API 16-го дня и строит таблицу.
  * Фильтр по статусу, поиск и сортировка выполняются на сервере: страница
- * только передаёт параметры status, search, sort и order.
+ * передаёт параметры статуса, поиска, периода и сортировки.
  *
  * Выбранные фильтры записываются в адрес страницы (?status=ready&sort=cell),
  * поэтому после перезагрузки или по ссылке открывается тот же вид списка.
@@ -47,6 +47,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var status = params.get('status');
     return {
       status: ['transit', 'ready', 'issued'].indexOf(status) !== -1 ? status : 'all',
+      dateField: params.get('dateField') === 'issuedAt' ? 'issuedAt' : 'receivedAt',
+      from: params.get('from') || '',
+      to: params.get('to') || '',
       search: (params.get('search') || '').slice(0, 100),
       sort: params.get('sort') || 'receivedAt',
       order: params.get('order') === 'asc' ? 'asc' : (params.get('order') === 'desc' ? 'desc' : (DEFAULT_ORDER[params.get('sort') || 'receivedAt'] || 'asc')),
@@ -57,6 +60,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var params = new URLSearchParams();
     if (state.status !== 'all') params.set('status', state.status);
     if (state.search) params.set('search', state.search);
+    if (state.dateField === 'issuedAt') params.set('dateField', state.dateField);
+    if (state.from) params.set('from', state.from);
+    if (state.to) params.set('to', state.to);
     if (state.sort !== 'receivedAt' || state.order !== 'desc') {
       params.set('sort', state.sort);
       params.set('order', state.order);
@@ -70,6 +76,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var params = new URLSearchParams();
     params.set('status', state.status);
     if (state.search) params.set('search', state.search);
+    if (state.dateField === 'issuedAt') params.set('dateField', state.dateField);
+    if (state.from) params.set('from', state.from);
+    if (state.to) params.set('to', state.to);
     params.set('sort', state.sort);
     params.set('order', state.order);
     return params.toString();
@@ -83,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '—';
     return date.toLocaleString('ru-RU', {
-      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      timeZone: 'Europe/Minsk', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
     });
   }
 
@@ -201,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function showEmpty(counts) {
     var title = document.getElementById('orders-empty-title');
     var text = document.getElementById('orders-empty-text');
-    var filtered = state.status !== 'all' || state.search;
+    var filtered = state.from || state.to || state.status !== 'all' || state.search;
 
     if (filtered && counts && counts.all > 0) {
       title.textContent = 'Ничего не найдено';
@@ -354,6 +363,29 @@ document.addEventListener('DOMContentLoaded', function () {
       state.status = button.getAttribute('data-status');
       reload();
     });
+  });
+
+  var period = {};
+  ['dateField', 'from', 'to'].forEach(function (key) {
+    var control = document.getElementById('orders-' + key);
+    period[key] = control;
+    control.value = state[key];
+    control.addEventListener('change', function () {
+      var invalid = period.from.value && period.to.value && period.from.value > period.to.value;
+      period.to.setCustomValidity(invalid ? 'Дата окончания раньше даты начала' : '');
+      if (!period.to.reportValidity() || !period.from.reportValidity()) return;
+      state.dateField = period.dateField.value;
+      state.from = period.from.value;
+      state.to = period.to.value;
+      reload();
+    });
+  });
+  document.getElementById('orders-clear-period').addEventListener('click', function () {
+    period.to.setCustomValidity('');
+    state.from = period.from.value = '';
+    state.to = period.to.value = '';
+    state.dateField = period.dateField.value = 'receivedAt';
+    reload();
   });
 
   var searchTimer = null;
